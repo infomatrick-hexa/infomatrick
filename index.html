@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFOMATRICK | Car Intelligence</title>
+  <style>
+    :root{
+      --bg:#0b0f14;--card:#111826;--accent:#3b82f6;--muted:#9ca3af;--text:#e5e7eb;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#0b0f14,#0e1626);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+
+    header{position:sticky;top:0;z-index:10;background:rgba(11,15,20,.8);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+    .wrap{max-width:1200px;margin:auto;padding:1rem}
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#22d3ee);display:grid;place-items:center;font-weight:900;color:#020617}
+    .brand h1{letter-spacing:2px}
+    .sub{color:var(--muted);font-size:.85rem}
+
+    .hero{padding:2rem 0 1rem}
+    .hero h2{font-size:clamp(1.4rem,3vw,2rem)}
+    .controls{display:grid;grid-template-columns:1fr auto;gap:.75rem;margin-top:1rem}
+    .controls input{padding:.9rem 1rem;border-radius:12px;border:1px solid #1f2937;background:#020617;color:var(--text)}
+    .controls button{padding:.9rem 1rem;border-radius:12px;border:1px solid #1f2937;background:var(--accent);color:#020617;font-weight:700;cursor:pointer}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;padding:1.25rem 0}
+    .card{background:linear-gradient(180deg,var(--card),#0b1220);border:1px solid #1f2937;border-radius:18px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+    .card img{width:100%;height:190px;object-fit:cover}
+    .card .c{padding:1rem}
+    .card h3{margin-bottom:.35rem}
+    .pill{display:inline-block;padding:.25rem .6rem;border-radius:999px;background:#020617;border:1px solid #1f2937;color:var(--muted);font-size:.7rem;margin-bottom:.4rem}
+    .muted{color:var(--muted)}
+
+    footer{border-top:1px solid #1f2937;margin-top:2rem}
+    footer .wrap{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center}
+
+    @media(max-width:640px){.controls{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div class="logo">I</div>
+      <div>
+        <h1>INFOMATRICK</h1>
+        <div class="sub">Car Intelligence • Explore any car</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h2>Search any car. Get instant details.</h2>
+      <p class="muted">Type a car name (e.g., Tesla Model S, BMW M5) or type <b>creator</b>.</p>
+      <div class="controls">
+        <input id="q" placeholder="Search cars or type: creator" />
+        <button onclick="search()">Search</button>
+      </div>
+    </section>
+
+    <section id="results" class="grid"></section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="muted">© 2025 INFOMATRICK</div>
+      <div class="muted">Creator: Kathiron Jayaraj</div>
+    </div>
+  </footer>
+
+  <script>
+    // Built‑in car knowledge (auto-expandable)
+    const CARS = [
+      {
+        name:"Tesla Model S",
+        img:"https://images.unsplash.com/photo-1549924231-f129b911e442",
+        p1:"The Tesla Model S is a fully electric luxury sedan celebrated for its long range and rapid acceleration. It blends minimalist design with advanced software-driven features.",
+        p2:"With Autopilot capabilities, a high-tech interior, and constant over-the-air updates, the Model S has reshaped expectations for modern electric vehicles.",
+        tag:"Electric"
+      },
+      {
+        name:"BMW M5",
+        img:"https://images.unsplash.com/photo-1603386329225-868f9b1ee6c9",
+        p1:"The BMW M5 combines executive comfort with supercar performance. Its powerful engine and refined chassis deliver precision and speed.",
+        p2:"Aggressive styling, advanced driving modes, and luxury materials make the M5 a benchmark among high-performance sedans.",
+        tag:"Performance"
+      },
+      {
+        name:"Lamborghini Aventador",
+        img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70",
+        p1:"The Lamborghini Aventador is an iconic V12 supercar known for dramatic design and extreme performance.",
+        p2:"Sharp aerodynamics and a roaring engine define an unforgettable driving experience built for enthusiasts.",
+        tag:"Supercar"
+      },
+      {
+        name:"Porsche 911",
+        img:"https://images.unsplash.com/photo-1502877338535-766e1452684a",
+        p1:"The Porsche 911 is a timeless sports car that balances everyday usability with thrilling performance.",
+        p2:"Its rear-engine layout and precise handling have evolved over decades, keeping the 911 at the top of its class.",
+        tag:"Sports"
+      },
+      {
+        name:"Toyota Supra",
+        img:"https://images.unsplash.com/photo-1617814076367-b759c7d7e738",
+        p1:"The Toyota Supra is a performance coupe famous for turbocharged power and tuning potential.",
+        p2:"With a bold design and strong motorsport heritage, the Supra is a favorite among car enthusiasts.",
+        tag:"JDM"
+      }
+    ];
+
+    const results = document.getElementById('results');
+
+    function card(car){
+      return `<article class="card">
+        <img src="${car.img}" alt="${car.name}">
+        <div class="c">
+          <span class="pill">${car.tag}</span>
+          <h3>${car.name}</h3>
+          <p class="muted">${car.p1}</p><br/>
+          <p class="muted">${car.p2}</p>
+        </div>
+      </article>`;
+    }
+
+    function render(list){
+      results.innerHTML = list.map(card).join('') || `<p class="muted">No results found.</p>`;
+    }
+
+    function search(){
+      const v = document.getElementById('q').value.toLowerCase().trim();
+      if(!v){ render(CARS); return; }
+      if(v.includes('creator')){
+        results.innerHTML = `<article class="card"><div class="c"><h3>Website Creator</h3><p class="muted">This website was created by <b>Kathiron Jayaraj</b>.</p></div></article>`;
+        return;
+      }
+      const filtered = CARS.filter(c=>c.name.toLowerCase().includes(v));
+      render(filtered);
+    }
+
+    // Initial load
+    render(CARS);
+    document.getElementById('q').addEventListener('input', search);
+  </script>
+</body>
+</html>
